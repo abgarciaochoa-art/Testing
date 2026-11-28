@@ -1,0 +1,502 @@
+<title>Plan de daytrading: vender el hueco</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+
+/* Maqueta: una columna de lectura (~70ch) con gráficos que se abren al ancho de la columna;
+   la "orden horquilla" del ejemplo del usuario como pieza propia del tema. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #17202b;
+  --ink-2: #4d5866;
+  --ink-3: #7b8594;
+  --rule: #dfe3e9;
+  --grid: #eceff3;
+  --accent: #1f5fbf;
+  --gain: #0b7a3e;
+  --loss: #b3261e;
+  --lock: #6a4ce2;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac;
+  --st-orig: #7b8594; --st-filt: #a9b1bd; --st-plan: #6a4ce2; --st-corre: #008a17;
+  --band: rgba(31, 95, 191, 0.08);
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161c; --surface: #191e26; --ink: #e8ecf1; --ink-2: #aab3bf; --ink-3: #7f8996;
+    --rule: #2c333d; --grid: #232a33; --accent: #7aa7ee; --gain: #3fbf74; --loss: #f07a72;
+    --lock: #9887ef;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+    --st-orig: #8a94a2; --st-filt: #5d6672; --st-plan: #9887ef; --st-corre: #0aac23;
+    --band: rgba(122, 167, 238, 0.10);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161c; --surface: #191e26; --ink: #e8ecf1; --ink-2: #aab3bf; --ink-3: #7f8996;
+  --rule: #2c333d; --grid: #232a33; --accent: #7aa7ee; --gain: #3fbf74; --loss: #f07a72;
+  --lock: #9887ef;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+  --st-orig: #8a94a2; --st-filt: #5d6672; --st-plan: #9887ef; --st-corre: #0aac23;
+  --band: rgba(122, 167, 238, 0.10);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px;
+  line-height: 1.6; padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px;
+}
+.col { max-width: 760px; margin: 0 auto; }
+header.hero { padding-block: 48px 24px; display: grid; gap: 28px; }
+.eyebrow { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; color: var(--ink); margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 26px; line-height: 1.2; font-weight: 600; margin-top: 56px; }
+h3 { font-size: 18px; font-weight: 600; margin-top: 28px; }
+p { margin: 12px 0 0; max-width: 68ch; }
+.lead { font-size: 18px; color: var(--ink-2); }
+.num, td.n, .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+@media (max-width: 680px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+.ticket { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; }
+.ticket svg { width: 100%; height: auto; display: block; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin-top: 8px; }
+@media (max-width: 680px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--surface); padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.stat b { font: 500 24px/1.1 var(--f-mono); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.answer { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; margin-top: 8px; }
+.answer p { margin-top: 6px; }
+figure { margin: 24px 0 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 12px; }
+figure .ttl { font: 600 15px/1.3 var(--f-display); }
+figure .sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+figcaption { font-size: 13px; color: var(--ink-3); margin-top: 10px; line-height: 1.5; }
+.chart { position: relative; margin-top: 10px; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; border-radius: 1px; }
+.legend i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend i.dash { background: none !important; border-top: 2px dashed; height: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.5; box-shadow: 0 4px 16px rgba(0,0,0,0.12); min-width: 150px; z-index: 5; }
+.tip .h { color: var(--ink-3); margin-bottom: 2px; }
+.tip .r { display: flex; align-items: center; gap: 8px; }
+.tip .r i { width: 12px; height: 2px; display: inline-block; border-radius: 1px; }
+.tip .r b { font-family: var(--f-mono); font-weight: 500; min-width: 56px; }
+.tip .r span { color: var(--ink-2); }
+.multi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+@media (max-width: 680px) { .multi { grid-template-columns: minmax(0, 1fr); } }
+.multi .pan h4 { margin: 0; font: 600 14px/1.3 var(--f-display); }
+.multi .pan .ps { font-size: 12px; color: var(--ink-3); }
+.tw { overflow-x: auto; margin-top: 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font: 500 12px/1.3 var(--f-body); color: var(--ink-3); letter-spacing: 0.02em; background: var(--surface); }
+td.n, th.n { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+td.pos { color: var(--gain); }
+td.neg { color: var(--loss); }
+td.strong { font-weight: 600; }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 0; }
+.routine { display: grid; gap: 0; margin-top: 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.phase { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 16px; border-bottom: 1px solid var(--grid); }
+.phase:last-child { border-bottom: 0; }
+@media (max-width: 600px) { .phase { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
+.phase h4 { margin: 0; font: 600 14px/1.3 var(--f-display); color: var(--accent); }
+.phase ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.phase li { max-width: 62ch; }
+.note { font-size: 14px; color: var(--ink-2); }
+.cav { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 8px; }
+.cav li { max-width: 68ch; }
+a { color: var(--accent); }
+.src { font-size: 14px; display: grid; gap: 6px; padding-left: 18px; margin-top: 12px; }
+code { font-family: var(--f-mono); font-size: 0.9em; background: var(--grid); padding: 1px 5px; border-radius: 4px; }
+.axis text { fill: var(--ink-3); font: 11px var(--f-mono); }
+.axis line, .axis path { stroke: var(--rule); }
+.gridl { stroke: var(--grid); }
+.lbl { font: 500 11px var(--f-body); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+
+
+/* Estados del semáforo: colores de estado, siempre acompañados de su nombre */
+:root { --sem-rojo: #c2410c; --sem-ambar: #b7791f; --sem-verde: #15803d; --sem-fuerte: #0f5f2e;
+  --sem-rojo-f: rgba(194, 65, 12, 0.06); --sem-ambar-f: rgba(183, 121, 31, 0.13); --sem-verde-f: rgba(21, 128, 61, 0.13); --sem-fuerte-f: rgba(15, 95, 46, 0.24);
+  --div-pos: #2370cd; --div-neg: #d64545; --div-mid: #eef0f3; --code-bg: #f0f2f5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sem-rojo: #f08a5d; --sem-ambar: #e0b04f; --sem-verde: #4ade80; --sem-fuerte: #86efac;
+  --sem-rojo-f: rgba(240, 138, 93, 0.06); --sem-ambar-f: rgba(224, 176, 79, 0.12); --sem-verde-f: rgba(74, 222, 128, 0.12); --sem-fuerte-f: rgba(134, 239, 172, 0.22);
+  --div-pos: #4f8fe0; --div-neg: #e06a6a; --div-mid: #2a313b; --code-bg: #141920; } }
+:root[data-theme="dark"] { --sem-rojo: #f08a5d; --sem-ambar: #e0b04f; --sem-verde: #4ade80; --sem-fuerte: #86efac;
+  --sem-rojo-f: rgba(240, 138, 93, 0.06); --sem-ambar-f: rgba(224, 176, 79, 0.12); --sem-verde-f: rgba(74, 222, 128, 0.12); --sem-fuerte-f: rgba(134, 239, 172, 0.22);
+  --div-pos: #4f8fe0; --div-neg: #e06a6a; --div-mid: #2a313b; --code-bg: #141920; }
+.lights { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin-top: 16px; }
+@media (max-width: 680px) { .lights { grid-template-columns: minmax(0, 1fr); } }
+.light { background: var(--surface); padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.light .nm { display: flex; align-items: center; gap: 8px; font: 600 15px/1.2 var(--f-display); }
+.light .nm i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.light .rule { font: 13px/1.45 var(--f-mono); color: var(--ink); }
+.light .what { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; }
+@media (max-width: 760px) { .three { grid-template-columns: minmax(0, 1fr); } }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+@media (max-width: 680px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.pan h4 { margin: 0; font: 600 14px/1.3 var(--f-display); }
+.pan .ps { font-size: 12px; color: var(--ink-3); }
+.heat { display: grid; grid-template-columns: 70px repeat(5, minmax(0, 1fr)); gap: 3px; margin-top: 12px; font-family: var(--f-mono); font-size: 12px; }
+.heat div { padding: 8px 4px; text-align: center; border-radius: 4px; }
+.heat .hd { color: var(--ink-3); background: none; }
+.heat .cell b { display: block; font-weight: 500; font-size: 13px; color: var(--ink); }
+.heat .cell span { color: var(--ink-2); font-size: 11px; }
+.codebox { position: relative; margin-top: 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--code-bg); }
+.codebox pre { margin: 0; padding: 14px 16px; overflow: auto; max-height: 420px; font: 12px/1.55 var(--f-mono); color: var(--ink); white-space: pre; }
+.codebox button { position: absolute; top: 8px; right: 8px; font: 500 12px var(--f-body); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; }
+.codebox button:hover { border-color: var(--accent); }
+.steps { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.steps li { max-width: 68ch; }
+th, td { padding: 8px 10px; }
+.stat b { font-size: 22px; }
+
+.rules { margin-top: 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.rules .r { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--grid); }
+.rules .r:last-child { border-bottom: 0; }
+@media (max-width: 600px) { .rules .r { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+.rules .h { font: 600 13px/1.4 var(--f-mono); color: var(--accent); }
+.rules .r div:last-child { max-width: 62ch; }
+td.idea { white-space: normal; min-width: 260px; }
+</style>
+
+<div class="col">
+<header class="hero">
+  <div class="eyebrow">Investigación · S&amp;P 500 · 2007–2026 · 2,1 millones de días-acción</div>
+  <h1>Plan de daytrading: vender el hueco al alza</h1>
+  <p class="lead">He probado tus ideas (máximos, volatilidad, momento) y otras más con 20 años de datos diarios de todo el S&amp;P 500, más 60 días con velas de 5 minutos para verificar. Todas son estrategias de entrar en la apertura y salir en el cierre. Con un solo stop, la vela diaria basta para saber exactamente qué habría pasado.</p>
+  <div class="stats" id="stats"></div>
+  <div class="answer">
+    <p><b>La respuesta corta.</b> Comprar fuerza en la apertura pierde: máximos, rupturas y "gap and go" restan casi todos los años. Lo que ha ganado de forma más constante es lo contrario:</p>
+    <ul>
+      <li><b>Qué:</b> vender en corto las acciones que abren mucho más arriba que el cierre de ayer, más de 1 ATR, sin que haya presentado resultados.</li>
+      <li><b>Cuándo:</b> entrar en la subasta de apertura y salir en la de cierre.</li>
+      <li><b>Stop:</b> 0,5 ATR por encima de la apertura.</li>
+    </ul>
+    <p>De 2019 a 2026, arriesgando un 0,25 % por operación, habría dado del orden de un +20 % al año, con caídas de hasta un −24 %. Tuvo un año malo (2023) y 2026 va plano.</p>
+  </div>
+</header>
+
+<h2>1. Lo que he probado</h2>
+<p>Todas con la misma regla: entrar a la apertura, stop a 0,5 ATR y salir al cierre, con costes. El resultado está en R (lo que arriesgas). En negrita, las que superan dos errores estándar.</p>
+<div class="tw"><table id="t-ideas"></table></div>
+<p>Comprar acciones que abren junto a su máximo de 52 semanas pierde en <b>los 20 años</b>, sin excepción. No es mala suerte: está documentado. Mucha gente compra en la apertura los valores que llaman la atención (máximos, huecos, noticias), empuja el precio de apertura demasiado arriba y, durante el día, el precio lo devuelve. El momento de esas acciones se gana de noche; durante la sesión se da la vuelta (Berkman et al., 2012; Lou, Polk y Skouras, 2019).</p>
+<p>Comprar los huecos a la baja ganó hasta 2018 y pierde desde 2019. Además, esa prueba está inflada: faltan las empresas que se hundieron y salieron del índice. Queda fuera del plan.</p>
+
+<h2>2. El plan</h2>
+<div class="rules">
+  <div class="r"><div class="h">15:00–15:25</div><div>Con las cotizaciones de antes de la apertura, calcula el hueco de cada valor del S&amp;P 500: (precio indicado − cierre de ayer) / ATR de 14 días. Muchos brokers y escáneres lo dan ordenado. Hora de España, la apertura de Nueva York es a las 15:30.</div></div>
+  <div class="r"><div class="h">Filtro</div><div>Hueco al alza de más de 1 ATR. Fuera los que presentaron resultados ayer después del cierre o hoy antes de abrir: con resultados el hueco no se devuelve. Mejor descartar también fusiones, adquisiciones y opas.</div></div>
+  <div class="r"><div class="h">Selección</div><div>Los 3–5 huecos mayores del día. Cuanto mayor el hueco, mejor ha funcionado.</div></div>
+  <div class="r"><div class="h">15:30</div><div>Venta en corto a la apertura, con orden de subasta de apertura (MOO) si tu broker la tiene o, si no, a mercado en el primer minuto. La ventaja se concentra en los primeros minutos: a las 9:35 de Nueva York aún está, a las 9:45 ya no.</div></div>
+  <div class="r"><div class="h">Stop</div><div>Orden de compra a 0,5 ATR por encima del precio de apertura. Sin objetivo.</div></div>
+  <div class="r"><div class="h">22:00</div><div>Cierre de la posición en la subasta de cierre (MOC) o a mercado a las 21:55. Nada abierto de un día para otro.</div></div>
+  <div class="r"><div class="h">Tamaño</div><div>0,25 % de la cuenta en riesgo por operación: acciones = 0,0025 × cuenta ÷ (0,5 × ATR). Con 5 operaciones a la vez, como mucho un 1,25 % en riesgo.</div></div>
+  <div class="r"><div class="h">Disciplina</div><div>Opéralo todos los días que haya señal, no solo los que te gusten. La rentabilidad sale de muchas operaciones con un 40 % de acierto.</div></div>
+</div>
+
+<h2>3. Resultados</h2>
+<figure>
+  <div class="ttl">R acumulado del plan (máximo 5 operaciones al día)</div>
+  <div class="sub">Neto de costes · 1R = 0,25 % de la cuenta, así que 400R ≈ +100 % sin interés compuesto</div>
+  <div class="chart" id="c-curva"></div>
+  <figcaption>La pendiente es menor desde 2019 que en 2007–2018, y hay tramos planos de meses.</figcaption>
+</figure>
+<figure>
+  <div class="ttl">R ganado por año</div>
+  <div class="sub">Suma de R de todas las operaciones del año · máximo 5 al día</div>
+  <div class="chart" id="c-anual"></div>
+  <figcaption id="cap-anual"></figcaption>
+</figure>
+<div class="tw"><table id="t-cartera"></table></div>
+<p class="note">% al año: suma simple con un riesgo de 0,25 % por operación, antes de impuestos y sin interés compuesto. Sharpe: rentabilidad por unidad de riesgo (por encima de 1 es bueno). Costes base: 0,01 % por lado más 0,01 % de deslizamiento si salta el stop. Las filas con más costes multiplican esos supuestos por 3 y por 5.</p>
+
+<div class="two">
+  <figure style="margin-top:16px">
+    <div class="ttl">Según el tamaño del hueco</div>
+    <div class="sub">R por operación, stop 0,5 ATR, 2007–2026</div>
+    <div class="chart" id="c-tam"></div>
+  </figure>
+  <figure style="margin-top:16px">
+    <div class="ttl">Según el stop</div>
+    <div class="sub">R por operación (hueco &gt; 1 ATR)</div>
+    <div class="chart" id="c-stop"></div>
+  </figure>
+</div>
+<p class="note">Funciona con cualquier stop y con cualquier tamaño de hueco por encima de 1 ATR, así que no depende de un ajuste fino. Con stops más cortos el R por operación es mayor, pero se acierta menos (un 30 % con 0,25 ATR) y el deslizamiento pesa más. El de 0,5 ATR es un término medio.</p>
+
+<h2>4. Comprobaciones</h2>
+<ul class="cav">
+  <li><b>No es un precio de apertura erróneo.</b> En los últimos 60 días con velas de 5 minutos, entrando a las 9:35 en vez de a la apertura, la ventaja sigue (+0,13R, t 2,2). A las 9:45 ya no: hay que estar en la apertura.</li>
+  <li><b>Costes.</b> Con tres veces los costes supuestos, Sharpe de 2,3; con cinco veces, de 1,7. Un CFD con diferencial normal lo aguanta, aunque gana menos.</li>
+  <li><b>Sesgo de supervivencia.</b> Uso los valores actuales del índice. Eso favorece a los largos, porque las acciones que sobrevivieron subieron, así que va en contra de esta estrategia de cortos. La cifra real debería ser algo mejor, no peor.</li>
+  <li><b>Resultados empresariales.</b> Desde 2023 faltan muchas fechas de resultados en los datos, así que en 2023–2026 se cuelan huecos de resultados, que no se devuelven. Operando en real los excluirías, y el resultado de esos años probablemente sería algo mejor.</li>
+  <li><b>Lo que no he podido probar:</b> noticias distintas de resultados (fusiones, aprobaciones de fármacos), la diferencia entre el precio indicado antes de abrir y la apertura real, y la disponibilidad de títulos para ponerse corto. En el S&amp;P 500 casi siempre hay, y la regla que restringe los cortos solo se activa tras una caída del 10 %.</li>
+</ul>
+
+<h2>5. Riesgos</h2>
+<ul class="cav">
+  <li><b>Años malos.</b> 2023 perdió 55R (−14 % con 0,25 % por operación), y 2026 va plano. El peor mes histórico fue de −42R (−10,6 %). Hay que poder aguantarlo sin cambiar las reglas.</li>
+  <li><b>Cortos en acciones que suben fuerte.</b> El stop limita la pérdida, pero en un hueco hacia arriba durante la sesión puede saltar con deslizamiento.</li>
+  <li><b>Es una pauta conocida.</b> Si se arbitra, irá a menos, como le pasó al momento intradía desde 2024. Hay que vigilarla con tus propias operaciones.</li>
+  <li><b>Operativa:</b>
+    <ul>
+      <li>necesitas poder ponerte corto en acciones de EE. UU. (o CFD) y estar delante de la pantalla de 15:00 a 15:35;</li>
+      <li>los stops tienen que estar puestos en el broker;</li>
+      <li>al cierre (22:00) hay que cerrar posiciones, aunque las órdenes de subasta de cierre lo automatizan.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>6. Cómo ponerlo en marcha</h2>
+<ol class="steps">
+  <li><b>Un mes en simulado.</b> Apunta cada día los candidatos, el precio de apertura real que habrías conseguido, si saltó el stop y el cierre. Lo que mides es si tus precios se parecen a los del estudio.</li>
+  <li><b>Dos o tres meses con el tamaño mínimo</b> (0,1 % de riesgo por operación), hasta tener unas 100–150 operaciones.</li>
+  <li><b>Regla de parada.</b> Si tras 150 operaciones el resultado medio es negativo, o el porcentaje de stops pasa claramente del 60 %, para y revisa. Si va en línea (+0,1R o más por operación), sube al 0,25 %.</li>
+  <li><b>Complemento, si quieres operar a favor del momento.</b> El único sitio donde lo he encontrado es después de las 10:00, en acciones con el doble de volumen de lo normal (el semáforo del estudio anterior). Es más pequeño (+0,08R) y no conviene mezclarlo el primer mes.</li>
+</ol>
+
+<h2>Fuentes</h2>
+<ul class="src">
+  <li>Berkman, Koch, Tuttle y Zhang (2012), "Paying Attention: Overnight Returns and the Hidden Cost of Buying at the Open", <i>Journal of Financial and Quantitative Analysis</i>.</li>
+  <li>Lou, Polk y Skouras (2019), "A tug of war: Overnight versus intraday expected returns", <i>Journal of Financial Economics</i>.</li>
+  <li>Zarattini, Barbon y Aziz (2024), <a href="https://papers.ssrn.com/abstract=4729284">A Profitable Day Trading Strategy for the U.S. Equity Market</a>: probada aquí en sus últimos 45 días, no ganó.</li>
+  <li>Código y tablas: <code>research/plan_daytrading/</code> en la rama <code>claude/dreamy-darwin-u474zk</code>.</li>
+</ul>
+</div>
+
+<script>
+const D = {"ideas": [{"idea": "Comprar acciones que abren junto a su máximo de 52 semanas", "R": -0.07654037754982315, "t": -7.424037819853462, "anios": 0.0, "ops": 121574, "r1926": -0.08692414181346611}, {"idea": "Comprar las que abren por encima del máximo de 52 semanas", "R": -0.1329, "t": -7.678, "anios": 0.05, "ops": 28783.0, "r1926": -0.13165}, {"idea": "Seguir un hueco al alza > 1 ATR (gap and go)", "R": -0.0834, "t": -6.0463, "anios": 0.3, "ops": 21701.0, "r1926": -0.0542}, {"idea": "Comprar tras romper el máximo de 20 días con volumen", "R": -0.0332, "t": -1.5444, "anios": 0.35, "ops": 15226.0, "r1926": -0.0565}, {"idea": "Comprar tras un cierre fuerte con volumen", "R": -0.0597, "t": -0.5098, "anios": 0.35, "ops": 12335.0, "r1926": -0.07415000000000001}, {"idea": "Rango estrecho (NR7) y salida al alza", "R": -0.0227, "t": -6.7196, "anios": 0.25, "ops": 57465.0, "r1926": -0.051}, {"idea": "Momento de 1 mes > 15 %", "R": -0.0146, "t": -3.2869, "anios": 0.35, "ops": 99977.0, "r1926": -0.004199999999999999}, {"idea": "Comprar las más volátiles del día", "R": -0.012344104146370742, "t": -1.880053307106252, "anios": 0.25, "ops": 213231, "r1926": 0.000677524489407219}, {"idea": "Comprar cuando el VIX está por encima de 25", "R": -0.0037, "t": -0.1215, "anios": 0.5556, "ops": 359490.0, "r1926": 0.03055}, {"idea": "Resultados: hueco al alza con sorpresa positiva", "R": 0.0622, "t": 1.7643, "anios": 0.8, "ops": 8468.0, "r1926": 0.019450000000000002}, {"idea": "Comprar un hueco a la baja > 1 ATR", "R": 0.0855, "t": 7.6487, "anios": 0.75, "ops": 24584.0, "r1926": -0.07615}, {"idea": "Vender un hueco al alza > 1 ATR sin resultados", "R": 0.2155539624750283, "t": 11.551296890757841, "anios": 0.8, "ops": 15569, "r1926": 0.11565003358400026}], "curva": {"fechas": ["2007-06", "2007-07", "2007-08", "2007-09", "2007-10", "2007-11", "2007-12", "2008-01", "2008-02", "2008-03", "2008-04", "2008-05", "2008-06", "2008-07", "2008-08", "2008-09", "2008-10", "2008-11", "2008-12", "2009-01", "2009-02", "2009-03", "2009-04", "2009-05", "2009-06", "2009-07", "2009-08", "2009-09", "2009-10", "2009-11", "2009-12", "2010-01", "2010-02", "2010-03", "2010-04", "2010-05", "2010-06", "2010-07", "2010-08", "2010-09", "2010-10", "2010-11", "2010-12", "2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10", "2012-11", "2012-12", "2013-01", "2013-02", "2013-03", "2013-04", "2013-05", "2013-06", "2013-07", "2013-08", "2013-09", "2013-10", "2013-11", "2013-12", "2014-01", "2014-02", "2014-03", "2014-04", "2014-05", "2014-06", "2014-07", "2014-08", "2014-09", "2014-10", "2014-11", "2014-12", "2015-01", "2015-02", "2015-03", "2015-04", "2015-05", "2015-06", "2015-07", "2015-08", "2015-09", "2015-10", "2015-11", "2015-12", "2016-01", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06", "2016-07", "2016-08", "2016-09", "2016-10", "2016-11", "2016-12", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06", "2017-07", "2017-08", "2017-09", "2017-10", "2017-11", "2017-12", "2018-01", "2018-02", "2018-03", "2018-04", "2018-05", "2018-06", "2018-07", "2018-08", "2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "R": [48.8, 118.0, 150.7, 155.6, 170.7, 178.4, 188.5, 205.2, 209.6, 229.6, 245.3, 247.9, 255.3, 311.0, 313.7, 361.2, 390.1, 389.3, 391.5, 392.0, 401.1, 402.9, 408.1, 430.6, 436.0, 429.8, 418.7, 412.6, 425.9, 425.5, 437.3, 454.1, 453.1, 438.7, 469.3, 478.6, 489.2, 503.9, 503.9, 500.1, 494.2, 490.0, 486.7, 510.8, 513.5, 514.3, 520.8, 535.3, 543.8, 564.3, 568.8, 577.5, 584.2, 587.0, 590.9, 602.7, 607.5, 603.5, 613.3, 633.7, 640.8, 641.0, 634.1, 649.5, 697.6, 701.3, 710.4, 733.1, 740.1, 748.0, 753.4, 769.0, 795.4, 804.8, 824.3, 841.3, 859.0, 914.8, 963.1, 1016.4, 1036.9, 1072.0, 1115.8, 1145.7, 1188.7, 1237.8, 1275.2, 1324.6, 1330.3, 1336.1, 1341.6, 1355.8, 1361.3, 1364.4, 1395.2, 1399.7, 1425.1, 1457.8, 1512.3, 1514.2, 1514.0, 1514.5, 1513.3, 1567.4, 1567.5, 1562.2, 1573.7, 1593.5, 1592.7, 1594.6, 1604.0, 1650.3, 1708.0, 1727.1, 1735.7, 1728.7, 1731.0, 1742.0, 1751.4, 1780.3, 1804.6, 1814.4, 1829.5, 1806.2, 1817.1, 1807.0, 1826.1, 1850.9, 1856.3, 1859.6, 1861.7, 1867.8, 1866.5, 1886.6, 1878.6, 1887.4, 1916.3, 1912.8, 1917.4, 1921.2, 1934.2, 1971.1, 1971.5, 1961.6, 1975.6, 1981.4, 1968.7, 1973.3, 1969.7, 1978.9, 1994.2, 2013.3, 2040.5, 2043.4, 2053.5, 2056.6, 2075.1, 2091.6, 2078.7, 2084.9, 2099.0, 2098.2, 2107.0, 2105.6, 2102.5, 2108.8, 2118.3, 2119.3, 2133.3, 2132.2, 2125.8, 2128.4, 2131.6, 2157.3, 2153.7, 2163.5, 2191.4, 2183.8, 2183.1, 2185.8, 2193.5, 2186.5, 2191.0, 2196.8, 2184.0, 2183.1, 2187.9, 2197.6, 2193.7, 2202.0, 2192.6, 2181.1, 2173.6, 2160.0, 2155.9, 2154.4, 2150.4, 2150.4, 2132.8, 2127.9, 2125.3, 2124.6, 2186.0, 2214.2, 2222.7, 2212.5, 2259.0, 2265.6, 2303.8, 2325.5, 2365.3, 2371.6, 2394.1, 2397.7, 2422.5, 2426.7, 2431.0, 2421.3, 2484.8, 2490.2, 2508.4, 2514.5, 2534.3, 2518.4, 2475.9, 2490.7, 2490.8, 2489.0, 2510.8, 2498.9, 2484.4, 2523.5, 2526.9, 2547.1]}, "anual": [{"fecha": 2007, "size": 243, "mean": 0.776, "sum": 188.497}, {"fecha": 2008, "size": 249, "mean": 0.815, "sum": 202.959}, {"fecha": 2009, "size": 316, "mean": 0.145, "sum": 45.873}, {"fecha": 2010, "size": 337, "mean": 0.147, "sum": 49.405}, {"fecha": 2011, "size": 355, "mean": 0.293, "sum": 104.138}, {"fecha": 2012, "size": 370, "mean": 0.323, "sum": 119.526}, {"fecha": 2013, "size": 455, "mean": 0.555, "sum": 252.726}, {"fecha": 2014, "size": 497, "mean": 0.762, "sum": 378.494}, {"fecha": 2015, "size": 378, "mean": 0.454, "sum": 171.709}, {"fecha": 2016, "size": 375, "mean": 0.593, "sum": 222.369}, {"fecha": 2017, "size": 501, "mean": 0.18, "sum": 90.36}, {"fecha": 2018, "size": 423, "mean": 0.216, "sum": 91.295}, {"fecha": 2019, "size": 404, "mean": 0.19, "sum": 76.895}, {"fecha": 2020, "size": 494, "mean": 0.228, "sum": 112.716}, {"fecha": 2021, "size": 413, "mean": 0.113, "sum": 46.732}, {"fecha": 2022, "size": 284, "mean": 0.12, "sum": 34.172}, {"fecha": 2023, "size": 532, "mean": -0.104, "sum": -55.081}, {"fecha": 2024, "size": 734, "mean": 0.317, "sum": 232.551}, {"fecha": 2025, "size": 631, "mean": 0.268, "sum": 169.004}, {"fecha": 2026, "size": 673, "mean": 0.019, "sum": 12.724}], "cartera": [{"variante": "máx 3/día desde 2007", "ops": 7088.0, "ops_dia": 1.445, "R_op": 0.32, "acierto": 0.422, "R_anio": 116.675, "pct_anio": 29.169, "sharpe": 2.892, "peor_caida_R": -74.833, "peor_caida_pct": -18.708, "anios_pos": 0.95, "meses_pos": 0.752, "peor_anio_R": -48.425, "peor_mes_R": -31.91}, {"variante": "máx 3/día desde 2019", "ops": 3257.0, "ops_dia": 1.639, "R_op": 0.163, "acierto": 0.378, "R_anio": 67.303, "pct_anio": 16.826, "sharpe": 1.597, "peor_caida_R": -74.833, "peor_caida_pct": -18.708, "anios_pos": 0.875, "meses_pos": 0.674, "peor_anio_R": -48.425, "peor_mes_R": -31.91}, {"variante": "máx 5/día desde 2007", "ops": 8664.0, "ops_dia": 1.766, "R_op": 0.294, "acierto": 0.421, "R_anio": 130.858, "pct_anio": 32.715, "sharpe": 2.835, "peor_caida_R": -97.712, "peor_caida_pct": -24.428, "anios_pos": 0.95, "meses_pos": 0.756, "peor_anio_R": -55.081, "peor_mes_R": -42.534}, {"variante": "máx 5/día desde 2019", "ops": 4165.0, "ops_dia": 2.096, "R_op": 0.151, "acierto": 0.377, "R_anio": 79.863, "pct_anio": 19.966, "sharpe": 1.596, "peor_caida_R": -97.712, "peor_caida_pct": -24.428, "anios_pos": 0.875, "meses_pos": 0.642, "peor_anio_R": -55.081, "peor_mes_R": -42.534}, {"variante": "máx 10/día desde 2007", "ops": 10263.0, "ops_dia": 2.092, "R_op": 0.266, "acierto": 0.42, "R_anio": 139.983, "pct_anio": 34.996, "sharpe": 2.637, "peor_caida_R": -105.195, "peor_caida_pct": -26.299, "anios_pos": 0.95, "meses_pos": 0.731, "peor_anio_R": -32.127, "peor_mes_R": -35.321}, {"variante": "máx 10/día desde 2019", "ops": 5211.0, "ops_dia": 2.622, "R_op": 0.133, "acierto": 0.38, "R_anio": 87.887, "pct_anio": 21.972, "sharpe": 1.504, "peor_caida_R": -105.195, "peor_caida_pct": -26.299, "anios_pos": 0.875, "meses_pos": 0.632, "peor_anio_R": -32.127, "peor_mes_R": -35.321}, {"variante": "máx 99/día desde 2007", "ops": 14034.0, "ops_dia": 2.861, "R_op": 0.225, "acierto": 0.421, "R_anio": 161.94, "pct_anio": 40.485, "sharpe": 1.262, "peor_caida_R": -205.334, "peor_caida_pct": -51.333, "anios_pos": 0.9, "meses_pos": 0.692, "peor_anio_R": -108.798, "peor_mes_R": -88.624}, {"variante": "máx 99/día desde 2019", "ops": 7363.0, "ops_dia": 3.706, "R_op": 0.119, "acierto": 0.39, "R_anio": 111.283, "pct_anio": 27.821, "sharpe": 0.86, "peor_caida_R": -205.334, "peor_caida_pct": -51.333, "anios_pos": 0.75, "meses_pos": 0.61, "peor_anio_R": -108.798, "peor_mes_R": -88.624}, {"variante": "máx 5/día, coste 3+5 pb", "ops": 8664.0, "ops_dia": 1.766, "R_op": 0.237, "acierto": 0.418, "R_anio": 105.672, "pct_anio": 26.418, "sharpe": 2.286, "peor_caida_R": -136.617, "peor_caida_pct": -34.154, "anios_pos": 0.9, "meses_pos": 0.709, "peor_anio_R": -86.899, "peor_mes_R": -45.848}, {"variante": "máx 5/día, coste 5+10 pb", "ops": 8664.0, "ops_dia": 1.766, "R_op": 0.176, "acierto": 0.413, "R_anio": 78.326, "pct_anio": 19.581, "sharpe": 1.687, "peor_caida_R": -192.356, "peor_caida_pct": -48.089, "anios_pos": 0.9, "meses_pos": 0.662, "peor_anio_R": -121.902, "peor_mes_R": -49.543}, {"variante": "hueco > 1,5 ATR, máx 5/día", "ops": 3973.0, "ops_dia": 0.81, "R_op": 0.356, "acierto": 0.376, "R_anio": 72.678, "pct_anio": 18.17, "sharpe": 2.083, "peor_caida_R": -100.601, "peor_caida_pct": -25.15, "anios_pos": 0.85, "meses_pos": 0.675, "peor_anio_R": -56.862, "peor_mes_R": -30.373}], "tam": [{"tramo": "1–1.5", "R": 0.17376006869940305, "n": 10301}, {"tramo": "1.5–2", "R": 0.21966563308740805, "n": 2633}, {"tramo": "2–3", "R": 0.3908861796317904, "n": 1648}, {"tramo": "> 3", "R": 0.34802141656416297, "n": 987}], "stops": [{"stop": 0.25, "R": 0.46227484570697697, "acierto": 0.29976234825615006}, {"stop": 0.5, "R": 0.2155539624750283, "acierto": 0.4166613141499133}, {"stop": 0.75, "R": 0.14282255183747333, "acierto": 0.48179073800500993}, {"stop": 1.0, "R": 0.10390503690360213, "acierto": 0.5124927741023829}, {"stop": 1.5, "R": 0.06819697444337831, "acierto": 0.5363221786884192}], "verif5": [{"entrada": "9:30 (subasta)", "R": 0.079, "t": 1.96}, {"entrada": "9:35", "R": 0.129, "t": 2.21}, {"entrada": "9:45", "R": -0.093, "t": 1.87}, {"entrada": "10:00", "R": -0.059, "t": 0.99}]};
+
+const nf = (v, d = 2, sign = false) => (v == null || isNaN(v)) ? "–" :
+  (sign && v > 0 ? "+" : "") + v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (v, d = 1) => nf(100 * v, d) + " %";
+const SVGNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceTicks(lo, hi, n = 5) {
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const err = step0 / mag, step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, out = [];
+  for (let v = a; v <= b + step / 2; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function legend(id, items) {
+  const L = document.getElementById(id);
+  items.forEach(it => {
+    const s = document.createElement("span");
+    const i = document.createElement("i");
+    i.className = it.kind || "";
+    if (it.kind === "dash") i.style.borderColor = it.color; else i.style.background = it.color;
+    s.appendChild(i); s.appendChild(document.createTextNode(it.name)); L.appendChild(s);
+  });
+}
+function tooltip(wrap) {
+  const t = document.createElement("div"); t.className = "tip"; t.hidden = true; wrap.appendChild(t); return t;
+}
+function fillTip(t, head, rows) {
+  t.textContent = "";
+  const h = document.createElement("div"); h.className = "h"; h.textContent = head; t.appendChild(h);
+  rows.forEach(r => {
+    const d = document.createElement("div"); d.className = "r";
+    const i = document.createElement("i"); i.style.background = r.color;
+    const b = document.createElement("b"); b.textContent = r.value;
+    const s = document.createElement("span"); s.textContent = r.name;
+    d.append(i, b, s); t.appendChild(d);
+  });
+}
+function placeTip(t, wrap, px, py) {
+  const w = wrap.clientWidth, tw = t.offsetWidth;
+  let x = px + 14; if (x + tw > w) x = px - tw - 14; if (x < 0) x = 0;
+  t.style.left = x + "px"; t.style.top = Math.max(0, py - 10) + "px";
+}
+
+/* Gráfico de líneas genérico con cruz y etiqueta al final de cada serie. */
+function lineChart(id, cfg) {
+  const wrap = typeof id === "string" ? document.getElementById(id) : id;
+  const W = cfg.W || 720, H = cfg.H || 300, m = { l: 52, r: cfg.rpad ?? 104, t: 14, b: 34 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.aria || "" }, wrap);
+  const n = cfg.x.length;
+  const xs = cfg.xType === "cat" ? cfg.x.map((_, i) => i) : cfg.x.map(v => +v);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const X = v => m.l + (x1 === x0 ? 0 : (v - x0) / (x1 - x0)) * (W - m.l - m.r);
+  let all = cfg.series.flatMap(s => s.values.filter(v => v != null));
+  if (cfg.band) all.push(cfg.band[0], cfg.band[1]);
+  if (cfg.zero !== false) all.push(0);
+  const ticks = niceTicks(Math.min(...all), Math.max(...all), cfg.yt || 5);
+  const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const Y = v => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const ax = el("g", { class: "axis" }, svg);
+  ticks.forEach(v => {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: "gridl", stroke: "var(--grid)" }, ax);
+    const t = el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, ax); t.textContent = (cfg.fmtY || nf)(v);
+  });
+  if (cfg.zero !== false && y0 < 0 && y1 > 0)
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: "var(--ink-3)", "stroke-width": 1 }, ax);
+  if (cfg.band) {
+    el("rect", { x: m.l, width: W - m.l - m.r, y: Y(cfg.band[1]), height: Y(cfg.band[0]) - Y(cfg.band[1]), fill: "var(--band)" }, svg);
+    const bt = el("text", { x: W - m.r - 6, y: Y(cfg.band[1]) - 5, "text-anchor": "end", class: "lbl", fill: "var(--accent)" }, svg);
+    bt.textContent = cfg.bandLabel || "";
+  }
+  const xt = cfg.xTicks || (cfg.xType === "cat" ? xs : niceTicks(x0, x1, 5).filter(v => v >= x0 && v <= x1));
+  xt.forEach(v => {
+    const t = el("text", { x: X(v), y: H - m.b + 18, "text-anchor": "middle" }, ax);
+    t.textContent = cfg.fmtX ? cfg.fmtX(v) : (cfg.xType === "cat" ? cfg.x[v] : nf(v, 2));
+  });
+  if (cfg.xLabel) { const t = el("text", { x: (m.l + W - m.r) / 2, y: H - 2, "text-anchor": "middle" }, ax); t.textContent = cfg.xLabel; }
+  const ends = [];
+  cfg.series.forEach(s => {
+    let d = "", pen = false;
+    s.values.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(xs[i]).toFixed(1) + " " + Y(v).toFixed(1); pen = true; });
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": s.w || 2, "stroke-dasharray": s.dash || "", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    if (cfg.markers) s.values.forEach((v, i) => { if (v != null) el("circle", { cx: X(xs[i]), cy: Y(v), r: 3.5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }, svg); });
+    let li = s.values.length - 1; while (li >= 0 && s.values[li] == null) li--;
+    if (li >= 0 && cfg.endLabels !== false) ends.push({ y: Y(s.values[li]), x: X(xs[li]), name: s.short || s.name, color: s.color });
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  const fondo = H - m.b - 6;
+  if (ends.length && ends[ends.length - 1].y > fondo) {
+    ends[ends.length - 1].y = fondo;
+    for (let i = ends.length - 2; i >= 0; i--) if (ends[i + 1].y - ends[i].y < 14) ends[i].y = ends[i + 1].y - 14;
+  }
+  ends.forEach(e => {
+    el("circle", { cx: e.x, cy: e.y, r: 0 }, svg);
+    const t = el("text", { x: e.x + 8, y: e.y + 4, class: "lbl", fill: "var(--ink-2)" }, svg); t.textContent = e.name;
+  });
+  // cruz
+  const tip = tooltip(wrap);
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent", tabindex: 0 }, svg);
+  let cur = n - 1;
+  function show(i) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    const cx = X(xs[cur]);
+    cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
+    const rows = cfg.series.map(s => ({ color: s.color, name: s.name, value: (cfg.fmtTip || cfg.fmtY || nf)(s.values[cur]) }))
+      .sort((a, b) => 0);
+    fillTip(tip, cfg.fmtHead ? cfg.fmtHead(cur) : String(cfg.x[cur]), rows); tip.hidden = false;
+    const r = svg.getBoundingClientRect(), k = r.width / W;
+    placeTip(tip, wrap, cx * k, m.t * k + 10);
+  }
+  function nearest(evt) {
+    const r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * W / r.width;
+    let best = 0, bd = Infinity; xs.forEach((v, i) => { const dd = Math.abs(X(v) - px); if (dd < bd) { bd = dd; best = i; } });
+    return best;
+  }
+  hit.addEventListener("pointermove", e => show(nearest(e)));
+  hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  hit.addEventListener("focus", () => show(cur));
+  hit.addEventListener("blur", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  hit.addEventListener("keydown", e => { if (e.key === "ArrowRight") show(cur + 1); if (e.key === "ArrowLeft") show(cur - 1); });
+}
+
+function table(id, head, rows) {
+  const T = document.getElementById(id);
+  const th = document.createElement("thead"), tr = document.createElement("tr");
+  head.forEach(h => { const c = document.createElement("th"); c.textContent = h.t; if (h.n) c.className = "n"; tr.appendChild(c); });
+  th.appendChild(tr); T.appendChild(th);
+  const tb = document.createElement("tbody");
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    r.forEach(cell => {
+      const c = document.createElement("td");
+      if (typeof cell === "object" && cell !== null) {
+        if (cell.sw) { const s = document.createElement("span"); s.className = "sw"; s.style.background = cell.sw; c.appendChild(s); }
+        c.appendChild(document.createTextNode(cell.v)); c.className = cell.c || "";
+      } else c.textContent = cell;
+      tr.appendChild(c);
+    });
+    tb.appendChild(tr);
+  });
+  T.appendChild(tb);
+}
+const signo = v => v > 0.0005 ? "pos" : v < -0.0005 ? "neg" : "";
+
+
+/* barras verticales con etiqueta de valor */
+function barChart(id, labels, values, cfg = {}) {
+  const wrap = document.getElementById(id);
+  const W = cfg.W || 360, H = cfg.H || 230, m = { l: 44, r: 8, t: 18, b: 40 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.aria || "" }, wrap);
+  const all = values.concat([0]);
+  const ticks = niceTicks(Math.min(...all), Math.max(...all), 4), y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const Y = v => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
+  const ax = el("g", { class: "axis" }, svg);
+  ticks.forEach(v => {
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v === 0 ? "var(--ink-3)" : "var(--grid)" }, ax);
+    const t = el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, ax); t.textContent = (cfg.fmt || nf)(v);
+  });
+  const n = values.length, bw = (W - m.l - m.r) / n;
+  const tip = tooltip(wrap);
+  values.forEach((v, i) => {
+    const x = m.l + i * bw + 2, w = bw - 4, y = Math.min(Y(v), Y(0)), h = Math.max(1, Math.abs(Y(v) - Y(0)));
+    const color = cfg.color ? cfg.color(v, i) : (v >= 0 ? "var(--div-pos)" : "var(--div-neg)");
+    const g = el("g", { tabindex: 0 }, svg);
+    el("rect", { x: x - 2, y: m.t, width: bw, height: H - m.t - m.b, fill: "transparent" }, g);
+    const r = el("rect", { x, y, width: w, height: h, rx: 3, fill: color }, g);
+    const lt = el("text", { x: x + w / 2, y: v >= 0 ? y - 4 : y + h + 12, "text-anchor": "middle", class: "lbl", fill: "var(--ink-2)" }, svg);
+    lt.textContent = (cfg.fmtLbl || cfg.fmt || nf)(v);
+    const xt = el("text", { x: x + w / 2, y: H - m.b + 16, "text-anchor": "middle" }, ax); xt.textContent = labels[i];
+    const on = () => { r.setAttribute("opacity", 0.8); fillTip(tip, labels[i], (cfg.tipRows ? cfg.tipRows(i) : [{ color, name: "", value: (cfg.fmt || nf)(v) }])); tip.hidden = false; const k = svg.getBoundingClientRect().width / W; placeTip(tip, wrap, (x + w / 2) * k, y * k); };
+    const off = () => { r.setAttribute("opacity", 1); tip.hidden = true; };
+    g.addEventListener("pointerenter", on); g.addEventListener("pointerleave", off); g.addEventListener("focus", on); g.addEventListener("blur", off);
+  });
+  if (cfg.xLabel) { const t = el("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }, ax); t.textContent = cfg.xLabel; }
+}
+
+
+
+(function () {
+  const g = D.ideas.find(r => r.idea.startsWith("Vender un hueco"));
+  const m = D.ideas.find(r => r.idea.startsWith("Comprar acciones que abren junto"));
+  const c = D.cartera.find(r => r.variante === "máx 5/día desde 2019");
+  const items = [
+    [nf(m.R, 2, true) + "R", "por operación al comprar acciones que abren junto a su máximo de 52 semanas: negativo los 20 años"],
+    [nf(g.R, 2, true) + "R", "por operación vendiendo huecos al alza > 1 ATR sin resultados (positivo " + Math.round(g.anios * 20) + " de 20 años)"],
+    ["≈ " + nf(c.pct_anio, 0, true) + " %", "al año en 2019–2026, con 0,25 % de riesgo por operación (máx. 5 al día)"],
+    [nf(c.peor_caida_pct, 0) + " %", "peor caída en ese periodo; 2023 cerró en −14 % y 2026 va plano"],
+  ];
+  const S = document.getElementById("stats");
+  items.forEach(([v, t]) => { const d = document.createElement("div"); d.className = "stat"; const b = document.createElement("b"); b.textContent = v; const sp = document.createElement("span"); sp.textContent = t; d.append(b, sp); S.appendChild(d); });
+})();
+
+table("t-ideas", [{ t: "Idea (apertura → cierre, stop 0,5 ATR)" }, { t: "R / operación", n: 1 }, { t: "t", n: 1 }, { t: "Años positivos", n: 1 }, { t: "2019–2026", n: 1 }, { t: "Casos", n: 1 }],
+  D.ideas.map(r => [{ v: r.idea, c: "idea" }, { v: nf(r.R, 3, true), c: "n " + signo(r.R) + (Math.abs(r.t) >= 2 ? " strong" : "") }, { v: nf(r.t, 1), c: "n" },
+    { v: pct(r.anios, 0), c: "n" }, { v: nf(r.r1926, 3, true), c: "n " + signo(r.r1926) }, { v: nf(r.ops, 0), c: "n" }]));
+
+(function () {
+  const f = D.curva.fechas.map(s => new Date(s + "-15T12:00:00Z").getTime());
+  const ys = []; for (let y = 2008; y <= 2026; y += 3) ys.push(Date.UTC(y, 0, 1));
+  lineChart("c-curva", { x: f, xType: "date", series: [{ name: "R acumulado", color: "var(--s1)", values: D.curva.R }], endLabels: false, rpad: 16, H: 280,
+    xTicks: ys, fmtX: v => String(new Date(v).getUTCFullYear()), fmtY: v => nf(v, 0), fmtTip: v => nf(v, 0) + "R", fmtHead: i => D.curva.fechas[i], aria: "R acumulado del plan" });
+  const a = D.anual;
+  barChart("c-anual", a.map(r => String(r.fecha).slice(2)), a.map(r => r.sum), { W: 720, H: 240, fmt: v => nf(v, 0), fmtLbl: v => nf(v, 0), aria: "R por año",
+    tipRows: i => [{ color: "transparent", name: "R del año", value: nf(a[i].sum, 0) }, { color: "transparent", name: "R por operación", value: nf(a[i].mean, 2, true) }, { color: "transparent", name: "operaciones", value: nf(a[i].size, 0) }] });
+  const neg = a.filter(r => r.sum < 0).map(r => r.fecha);
+  document.getElementById("cap-anual").textContent = "Años en pérdidas: " + (neg.length ? neg.join(", ") : "ninguno") + ". 2026 (hasta el 27 de noviembre): " + nf(a[a.length - 1].sum, 0) + "R, prácticamente plano.";
+})();
+
+table("t-cartera", [{ t: "Variante" }, { t: "Op./día", n: 1 }, { t: "R / op.", n: 1 }, { t: "% al año", n: 1 }, { t: "Sharpe", n: 1 }, { t: "Peor caída", n: 1 }, { t: "Años +", n: 1 }, { t: "Meses +", n: 1 }],
+  D.cartera.map(r => [r.variante.replace("máx", "máx.").replace("/día", " al día").replace("desde", "·"), { v: nf(r.ops_dia, 1), c: "n" }, { v: nf(r.R_op, 3, true), c: "n" },
+    { v: nf(r.pct_anio, 0, true) + " %", c: "n" }, { v: nf(r.sharpe, 1), c: "n" }, { v: nf(r.peor_caida_pct, 0) + " %", c: "n neg" }, { v: pct(r.anios_pos, 0), c: "n" }, { v: pct(r.meses_pos, 0), c: "n" }]));
+
+barChart("c-tam", D.tam.map(r => r.tramo + " ATR"), D.tam.map(r => r.R), { fmt: v => nf(v, 2, true), aria: "R por tamaño de hueco",
+  tipRows: i => [{ color: "transparent", name: "R por operación", value: nf(D.tam[i].R, 3, true) }, { color: "transparent", name: "casos", value: nf(D.tam[i].n, 0) }] });
+barChart("c-stop", D.stops.map(r => nf(r.stop, 2) + " ATR"), D.stops.map(r => r.R), { fmt: v => nf(v, 2, true), aria: "R por tamaño de stop",
+  tipRows: i => [{ color: "transparent", name: "R por operación", value: nf(D.stops[i].R, 3, true) }, { color: "transparent", name: "acierto", value: pct(D.stops[i].acierto, 0) }] });
+</script>
