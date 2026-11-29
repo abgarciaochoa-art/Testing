@@ -60,3 +60,87 @@ el mínimo) toca el stop, −1R; si no, el resultado al cierre. Verificación co
 | `laboratorio.py` | las 26 estrategias, por stop y por tramos de años (`resultados/laboratorio.csv`) |
 | `cartera.py` | el plan como cartera diaria (`resultados/cartera.csv`, `operaciones_hueco.csv`) |
 | `m5.py` | paneles de 5 minutos para la verificación con entrada retrasada |
+
+## Validación profesional (`informe_validacion.html`)
+
+Regla fijada antes de validar: corto a la apertura en huecos al alza > 1 ATR sin resultados,
+stop 0,5 ATR, salida al cierre. En cartera, como mucho 5 al día con 0,25 % de riesgo por
+operación.
+
+### Datos añadidos
+
+- **SEC EDGAR, 8-K con hora de aceptación.** Clasifica cada hueco por la noticia publicada
+  antes de abrir:
+  - resultados (2.02);
+  - fusiones y contratos (1.01, 1.02, 2.01);
+  - directivos (5.02, 5.03);
+  - otra noticia;
+  - 8-K posterior;
+  - sin 8-K.
+
+  Completa los días de resultados de 2023-2026.
+- **SEC XBRL y splits de Yahoo.** Capitalización point-in-time.
+- **GICS.** Sector.
+- **VIX y media de 200 días del SPY.** Régimen de mercado.
+
+### Resultados
+
+Por operación (todas las señales):
+
+| Periodo | R por operación | IC 95 % (bootstrap por semanas) |
+|---|---|---|
+| 2007-2026 | +0,25 | [0,13; 0,39] |
+| 2007-2018 | +0,36 | — |
+| 2019-2026 | +0,15 | [−0,01; 0,31] |
+
+Cartera (5 al día):
+
+| Periodo | Sharpe | IC 95 % | Al año | Peor caída | Años positivos |
+|---|---|---|---|---|---|
+| 2007-2026 | 3,3 | [3,0; 3,7] | ≈+35 % | −10 % | 20 de 20 |
+| 2019-2026 | 2,3 | [1,7; 2,9] | ≈+23 % | −9 % | 8 de 8 |
+
+### Validación
+
+- **Particiones aleatorias.** 1.000 por semanas y 1.000 por años: la regla es positiva en
+  prueba en el 100 % de ellas (percentil 5: +0,15R).
+- **Selección de parámetros en entrenamiento.** Entre 48 variantes, el 92 % de las veces gana
+  "sin resultados ni fusiones, hueco > 2 ATR, stop 0,25 ATR". Su Sharpe por operación pasa de
+  0,287 en entrenamiento a 0,283 en prueba: no hay sobreajuste.
+- **Walk-forward 2010-2026.** La regla fija es positiva en 14 de 17 años, y la variante elegida
+  cada año también.
+- **Placebo.** Mismas fechas con acciones sin hueco: −0,04R. Mismas acciones en días sin
+  hueco: −0,03R. Ni el percentil 99 de ninguno de los dos llega a cero.
+- **Sharpe deflactado** (200 pruebas, varianza nula de muestreo): 1,00.
+
+### Subgrupos
+
+- **Noticias.** Resultados: 0,00R. Fusiones: +0,12R, con el cero dentro del intervalo. Sin
+  8-K, otra noticia o 8-K posterior: entre +0,23 y +0,26R. Según el volumen del día (a
+  posteriori): con menos de 1,5× la media, +0,44R; con 2,5-4×, −0,18R. Es el mecanismo de
+  presión de la apertura frente a información.
+- **Tamaño y liquidez.** Se devuelve más cuanto más pequeña y menos líquida es la empresa (Q1:
+  +0,38R; Q5: +0,08R). En las megacaps el intervalo incluye el cero.
+- **Sector.** Positivo en los 11. Más débil en energía, consumo discrecional y tecnología.
+- **Tamaño del hueco.** Monótono: de +0,16R (1-1,25 ATR) a +0,79R (> 3 ATR).
+- **Costes** (2019-2026):
+
+  | Coste por lado + deslizamiento | Sharpe |
+  |---|---|
+  | 0,01 % + 0,01 % | 2,3 |
+  | 0,03 % + 0,05 % | 1,8 |
+  | 0,05 % + 0,10 % | 1,2 |
+  | 0,10 % + 0,20 % | 0 |
+
+- **Pata larga (comprar huecos a la baja).** +0,36R en 2007-2018 y −0,11R en 2019-2026. No se
+  recomienda.
+
+### Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `sec.py` | descarga de la SEC (submissions, acciones en circulación) y de los splits de Yahoo |
+| `eventos.py` | noticias, capitalización y sector de cada hueco (`data/cache/plan/huecos_atributos.parquet`) |
+| `validacion.py` | particiones, walk-forward, bootstrap, placebo y DSR |
+| `subgrupos.py` | tablas por subgrupo con intervalos |
+| `estudio_profesional.py` | ejecuta todo y escribe `resultados/profesional/` |

@@ -1,0 +1,25 @@
+noticia,tam,size,mean
+8-K posterior,< 10.000 M$,137,0.4181
+8-K posterior,10.000–50.000 M$,395,0.1716
+8-K posterior,50.000–200.000 M$,210,0.3655
+8-K posterior,> 200.000 M$,55,0.0529
+directivos,< 10.000 M$,21,-0.2076
+directivos,10.000–50.000 M$,70,0.2000
+directivos,50.000–200.000 M$,39,0.0710
+directivos,> 200.000 M$,10,-0.3254
+fusiones/contratos,< 10.000 M$,45,0.1793
+fusiones/contratos,10.000–50.000 M$,84,0.0320
+fusiones/contratos,50.000–200.000 M$,28,0.2423
+fusiones/contratos,> 200.000 M$,9,0.9675
+otra noticia,< 10.000 M$,87,0.2843
+otra noticia,10.000–50.000 M$,260,0.2962
+otra noticia,50.000–200.000 M$,144,0.0890
+otra noticia,> 200.000 M$,42,0.1250
+resultados,< 10.000 M$,1249,-0.0121
+resultados,10.000–50.000 M$,3536,-0.0104
+resultados,50.000–200.000 M$,1482,-0.0035
+resultados,> 200.000 M$,386,0.1197
+sin 8-K,< 10.000 M$,1512,0.3363
+sin 8-K,10.000–50.000 M$,4911,0.2698
+sin 8-K,50.000–200.000 M$,2273,0.1139
+sin 8-K,> 200.000 M$,617,0.1138
