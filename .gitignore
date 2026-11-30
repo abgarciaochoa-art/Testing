@@ -10,3 +10,5 @@ data/cache/
 data/cache/
 .guardian-stop
 research/caidas/resultados/_log_*
+research/plan_daytrading/kit/cache/
+research/plan_daytrading/kit/escaner_*.csv

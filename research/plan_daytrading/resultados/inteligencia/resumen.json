@@ -1,0 +1,36 @@
+{
+ "puntuacion": {
+  "rasgos": 13.645,
+  "R_test_todos": 0.24504224855449455,
+  "R_test_tercio_alto": 0.437126137347094,
+  "R_test_tercio_bajo": 0.09899463789550605
+ },
+ "puntuacion_p_mejora": 0.93,
+ "arboles": {
+  "R_test_todos": 0.2366153479888284,
+  "R_test_tercio_alto": 0.4154180617622078,
+  "R_test_tercio_bajo": 0.08128332352645615
+ },
+ "arboles_p_mejora": 0.9,
+ "frecuencia_rasgos": {
+  "hueco": 1.0,
+  "liq_q": 1.0,
+  "atr_pct": 0.985,
+  "rango_ayer": 0.925,
+  "ret5": 0.875,
+  "rvol_ayer": 0.86,
+  "n_huecos_sector": 0.82,
+  "dist_max52": 0.815,
+  "relativo": 0.805,
+  "ret20": 0.8,
+  "n_huecos_dia": 0.725,
+  "spy_hueco": 0.7,
+  "vix": 0.655,
+  "ret_ayer": 0.645,
+  "pos_ayer": 0.575,
+  "dias_resultados": 0.55,
+  "mercado_alcista": 0.545,
+  "precio": 0.24,
+  "capitalizacion": 0.125
+ }
+}

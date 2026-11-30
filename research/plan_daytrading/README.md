@@ -144,3 +144,67 @@ Cartera (5 al día):
 | `validacion.py` | particiones, walk-forward, bootstrap, placebo y DSR |
 | `subgrupos.py` | tablas por subgrupo con intervalos |
 | `estudio_profesional.py` | ejecuta todo y escribe `resultados/profesional/` |
+
+## Inteligencia, psicología e implementación (`manual.html`, `kit/`)
+
+Scripts: `inteligencia.py`, `puntuacion.py`, `micro.py`, `psicologia.py` y
+`descargar_prepost.py`. Resultados en `resultados/{inteligencia,micro,psicologia}/`.
+
+### Rasgos conocidos antes de abrir
+
+R por operación del quintil bajo frente al alto (huecos sin resultados, 2007-2026):
+
+- **Se devuelve más:**
+
+  | Rasgo | Quintil bajo | Quintil alto |
+  |---|---|---|
+  | Hueco grande | +0,13 | +0,50 |
+  | Rango de ayer | +0,12 | +0,55 |
+  | Volumen de ayer | +0,12 | +0,51 |
+  | Hueco propio (frente al SPY) | +0,20 | +0,50 |
+  | Distancia al máximo de 52 semanas | +0,07 (lejos) | +0,38 (en máximos) |
+
+- **Se devuelve más cuanto más bajo es el rasgo:**
+
+  | Rasgo | Quintil bajo | Quintil alto |
+  |---|---|---|
+  | Volatilidad habitual (ATR %) | +0,39 | +0,10 |
+  | Liquidez | +0,39 | +0,08 |
+  | Recorrido de 5 días | +0,52 | +0,11 |
+  | Huecos en el mismo sector | +0,46 (ninguno) | +0,19 |
+  | Huecos en todo el S&P 500 | +0,38 | +0,15 |
+
+- **Se devuelve menos en las 3 semanas tras resultados:** +0,07R.
+
+### Puntuación
+
+- **200 particiones aleatorias.** El mejor tercio da +0,44R en prueba, frente a +0,25R del
+  total, y mejora en el 93 % de las particiones. Un modelo de árboles no la mejora.
+- **Aprendida con 2007-2018 y medida en 2019-2026.** Tercio alto: +0,36R [0,21; 0,53]. Medio y
+  bajo: +0,03 / +0,05R.
+- **En cartera** no gana a los 5 huecos mayores (Sharpe 2,2 frente a 2,3). Solo con el tercio
+  alto: Sharpe 2,2, peor caída −6 % y la mitad de operaciones.
+
+### Microestructura (60 sesiones, septiembre-noviembre 2026; orientativo)
+
+- **Señal antes de abrir.** El precio del premercado a las 9:25 anticipa la mayoría de las
+  señales, pero no todas. Con un umbral de 1 ATR capta el 67 %, y el 28 % de las marcadas no
+  llegan a 1 ATR en la apertura. La solución es una orden LOO con límite en cierre de ayer + 1 ATR.
+- **Cómo se forma el hueco:**
+  - abrir en el máximo del premercado: +0,26R;
+  - subida fuerte en la última media hora antes de abrir: −0,06R;
+  - formado tras el cierre de ayer: más vuelta que formado en el premercado, con muy pocos casos.
+- **Entrada.** A las 9:35 conserva la ventaja; esperar al color de la primera vela no ayuda.
+- **Stops.** Salta en el 43 % de las operaciones, con una mediana de 10 minutos, y el 69 %
+  antes de las 10:00. Las que siguen vivas a las 10:00 ganan +0,72R de media.
+- **Salida.** A las 10:00: +0,21R, frente a +0,20R al cierre. Con 3 años de velas de 1 hora,
+  salir a las 10:30 da el 80 % de lo que da el cierre.
+
+### Psicología (cartera de 5 al día, 2019-2026)
+
+- El 50 % de las operaciones acaban en el stop y el 51 % de los días con operación son
+  negativos.
+- Hubo 262 sesiones seguidas sin nuevo máximo de ganancias.
+- Probabilidad de ir en negativo: 21 % tras 50 operaciones, 12 % tras 100 y 3 % tras 250.
+- Rachas de pérdidas: típicas de 8-10 seguidas, de hasta 15 en el peor caso.
+- `kit/bandas.json` da las bandas de control para `kit/control.py`.
